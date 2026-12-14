@@ -11,10 +11,22 @@ function cutoffFor(period: StatsPeriod): string | null {
   return new Date(Date.now() - days * DAY_MS).toISOString();
 }
 
+// Buckets by the viewer's local calendar date, not the UTC date the ISO
+// string's first 10 characters would give — same reasoning as
+// MissionsScreen's toDateInputValue(), since every other screen also
+// displays these dates in local time.
+function toLocalDateKey(timestamp: string): string {
+  const d = new Date(timestamp);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function groupByDay(timestamps: string[]): DateCount[] {
   const counts = new Map<string, number>();
   for (const timestamp of timestamps) {
-    const day = timestamp.slice(0, 10);
+    const day = toLocalDateKey(timestamp);
     counts.set(day, (counts.get(day) ?? 0) + 1);
   }
 
